@@ -17,6 +17,7 @@ interface TransactionContextType {
   createTransaction: (
     data: Omit<Transaction, 'id' | 'createdAt'>,
   ) => Promise<void>
+  deleteTransaction: (id: number) => Promise<void>
 }
 
 interface TransactionsProviderProps {
@@ -57,13 +58,19 @@ export function TransactionsProvider({ children }: TransactionsProviderProps) {
     [],
   )
 
+  const deleteTransaction = useCallback(async (id: number) => {
+    await api.delete(`transactions/${id}`)
+
+    setTransactions((state) => state.filter((transaction) => transaction.id !== id))
+  }, [])
+
   useEffect(() => {
     fetchTransactions()
   }, [fetchTransactions])
 
   return (
     <TransactionsContext.Provider
-      value={{ transactions, fetchTransactions, createTransaction }}
+      value={{ transactions, fetchTransactions, createTransaction, deleteTransaction }}
     >
       {children}
     </TransactionsContext.Provider>

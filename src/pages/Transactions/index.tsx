@@ -5,15 +5,25 @@ import {
   PriceHighLight,
   TransactionsContainer,
   TransactionsTable,
+  DeleteButton,
 } from './styles'
 import { TransactionsContext } from '../../contexts/TransactionsContext'
 import { dateFormatter, priceFormatter } from '../../utils/formater'
 import { useContextSelector } from 'use-context-selector'
+import { Trash } from 'phosphor-react'
 
 export function Transactions() {
   const transactions = useContextSelector(TransactionsContext, (context) => {
     return context.transactions
   })
+
+  const deleteTransaction = useContextSelector(TransactionsContext, (context) => {
+    return context.deleteTransaction
+  })
+
+  async function handleDeleteTransaction(id: number) {
+    await deleteTransaction(id)
+  }
 
   return (
     <div>
@@ -36,6 +46,14 @@ export function Transactions() {
                   <td>{transaction.category}</td>
                   <td>
                     {dateFormatter.format(new Date(transaction.createdAt))}
+                  </td>
+                  <td>
+                    <DeleteButton
+                      onClick={() => handleDeleteTransaction(transaction.id)}
+                      title="Deletar transação"
+                    >
+                      <Trash size={20} />
+                    </DeleteButton>
                   </td>
                 </tr>
               )
